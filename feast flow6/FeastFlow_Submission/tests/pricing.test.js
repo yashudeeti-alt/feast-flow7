@@ -1,0 +1,12 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { calculateQuote } = require('../server/services/pricing');
+test('25 guests receive no discount',()=>assert.equal(calculateQuote({guests:25,itemRates:[100]}).discountRate,0));
+test('100 guests receive five percent discount',()=>assert.equal(calculateQuote({guests:100,itemRates:[100]}).discountRate,0.05));
+test('200 guests receive ten percent discount',()=>assert.equal(calculateQuote({guests:200,itemRates:[100]}).discountRate,0.10));
+test('quote includes service fee and tax',()=>{const q=calculateQuote({guests:100,itemRates:[100]});assert.ok(q.serviceFee>0);assert.ok(q.tax>0);assert.ok(q.total>q.foodTotal);});
+test('counters are added as event-level cost',()=>{const q=calculateQuote({guests:100,itemRates:[100],counters:5000});assert.equal(q.counterTotal,5000);assert.ok(q.total>calculateQuote({guests:100,itemRates:[100]}).total);});
+test('invalid guest counts are rejected',()=>assert.throws(()=>calculateQuote({guests:10,itemRates:[100]})));
+test('negative menu prices are rejected',()=>assert.throws(()=>calculateQuote({guests:50,itemRates:[-1]})));
+test('bad counter amounts are rejected',()=>assert.throws(()=>calculateQuote({guests:50,itemRates:[100],counters:-50}))); 

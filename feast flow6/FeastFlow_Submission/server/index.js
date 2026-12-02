@@ -1,0 +1,14 @@
+'use strict';
+const express = require('express');
+const path = require('node:path');
+const api = require('./routes/api');
+require('./db');
+const app = express();
+app.use(express.json({limit:'32kb'}));
+app.use('/api',api);
+app.use(express.static(path.join(__dirname,'..')));
+app.use((req,res) => res.status(404).json({error:'Route not found'}));
+app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({error:'Unexpected server error'}); });
+const port = Number(process.env.PORT || 3000);
+if (require.main === module) app.listen(port, () => console.log(`FeastFlow running at http://localhost:${port}`));
+module.exports = app;
